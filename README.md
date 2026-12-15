@@ -4,6 +4,20 @@ A Java application that makes reporting community concerns fast and convenient. 
 
 ---
 
+## Table of Contents
+
+- [About the Project](#about-the-project)
+- [Target Audience](#target-audience)
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Installation and Setup](#installation-and-setup)
+- [Running the Application](#running-the-application)
+- [Preview](#Preview)
+- [Usage](#usage)
+- [Troubleshooting](#troubleshooting)
+
+---
+
 ## About the Project
 
 Reporting a problem in the community often means going to the barangay hall in person, which takes time and makes it hard to follow up. The **Barangay Incident Reporting System** moves this process online:
@@ -120,6 +134,15 @@ mvn javafx:run
 ```
 
 You can also run the app from VS Code by opening the main class and clicking **Run** above the `main` method.
+
+---
+
+## Preview
+<img width="1100" height="724" alt="Screenshot 2026-12-15 213109" src="https://github.com/user-attachments/assets/6dc2aea3-0ca9-45a0-85f9-3cc7baa0a3c1" />
+<img width="1090" height="725" alt="Screenshot 2026-12-15 213122" src="https://github.com/user-attachments/assets/cfd5bd44-b25c-4bbb-a7ac-3742ce781108" />
+<img width="1097" height="725" alt="Screenshot 2026-12-15 213135" src="https://github.com/user-attachments/assets/fc3372f9-e9be-4fa5-b25a-817127f1d063" />
+
+---
 
 ---
 
