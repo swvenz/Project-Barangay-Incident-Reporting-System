@@ -1,4 +1,4 @@
-* package ();
+// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
 
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -37,7 +37,7 @@ public class Main_JAVAFX extends Application {
 
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.setPrefSize(30, 30);
-        
+
         VBox splash = new VBox(12, logoView, title, sub, spinner);
         splash.setAlignment(Pos.CENTER);
         splash.setPadding(new Insets(30));
