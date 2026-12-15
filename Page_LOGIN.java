@@ -21,7 +21,7 @@ public class Page_LOGIN extends Page_BASE {
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
         header.add(makeIcon("logo.png", 40, 20, 10, 40, 40));
-        header.add(makeLabel("<html><b>e-Barangay</b><br>Report System</html>", 68, 10, 200, 40, 12, false, INK));
+        header.add(makeLabel("<html><b>Barangay</b><br>Incident Report System</html>", 68, 10, 200, 40, 12, false, INK));
         add(header);
 
         JPanel card = makeCard(120, 100, 860, 500, Color.WHITE);
@@ -220,7 +220,7 @@ public class Page_LOGIN extends Page_BASE {
     }
 
     public static void main(String[] args) {
-        JFrame frame = new JFrame("e-Barangay Report System (B.I.R.S.)");
+        JFrame frame = new JFrame("Barangay Incident Report System (B.I.R.S.)");
         frame.setSize(PAGE_W, PAGE_H + 40);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
