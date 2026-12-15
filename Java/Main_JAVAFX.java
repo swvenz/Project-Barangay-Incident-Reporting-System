@@ -1,3 +1,4 @@
+package Java;
 // package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
 
 import javafx.animation.FadeTransition;
@@ -17,6 +18,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import javax.swing.SwingUtilities;
+
 import java.awt.Dimension;
 
 public class Main_JAVAFX extends Application {
