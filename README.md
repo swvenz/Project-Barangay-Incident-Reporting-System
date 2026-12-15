@@ -142,7 +142,6 @@ You can also run the app from VS Code by opening the main class and clicking **R
 <img width="1090" height="725" alt="Screenshot 2026-12-15 213122" src="https://github.com/user-attachments/assets/cfd5bd44-b25c-4bbb-a7ac-3742ce781108" />
 <img width="1097" height="725" alt="Screenshot 2026-12-15 213135" src="https://github.com/user-attachments/assets/fc3372f9-e9be-4fa5-b25a-817127f1d063" />
 
----
 
 ---
 
