@@ -1,91 +1,231 @@
+// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
+
 import javax.swing.*;
-import javax.swing.border.*;
 import java.awt.*;
+import java.awt.event.*;
 
 public class Page_LOGIN extends Page_BASE {
 
-    private final JComboBox<String> cbRole = new JComboBox<>(new String[]{"Resident", "Barangay Admin"});
-    private final JTextField tfUser = field();
-    private final JPasswordField pfPass = new JPasswordField();
+
+    private JTextField userField;
+    private JPasswordField passField;
+    private JLabel userLabel, errorLabel, hintLabel;
+    private JButton residentTab, adminTab;
+    private boolean adminMode = false;
 
     public Page_LOGIN() {
-        super("Barangay Incident Reporting System - Login", 620, 640);
+        super();
 
-        JPanel page = new JPanel(new GridBagLayout());
-        page.setBackground(BG);
+        JPanel header = new JPanel(null);
+        header.setBounds(0, 0, PAGE_W, 60);
+        header.setBackground(Color.WHITE);
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
+        header.add(makeIcon("logo.png", 40, 20, 10, 40, 40));
+        header.add(makeLabel("<html><b>e-Barangay</b><br>Report System</html>", 68, 10, 200, 40, 12, false, INK));
+        add(header);
 
-        JPanel box = new JPanel(new GridBagLayout());
-        box.setBackground(Color.WHITE);
-        box.setBorder(new CompoundBorder(new LineBorder(SALMON, 3, true), new EmptyBorder(30, 40, 30, 40)));
+        JPanel card = makeCard(120, 100, 860, 500, Color.WHITE);
+        add(card);
+        slideIn(card, 0, 45, INTRO);              
 
-        GridBagConstraints g = new GridBagConstraints();
-        g.gridx = 0; g.gridwidth = 2; g.insets = new Insets(4, 0, 4, 0); g.fill = GridBagConstraints.HORIZONTAL;
+        JPanel left = new JPanel(null);
+        left.setBounds(2, 2, 418, 496);
+        left.setBackground(LIME);
+        left.add(makeLabel("<html><div style='width:300px'>Report Incidents, Complaints, and Issues Online.</div></html>",
+                28, 28, 370, 110, 28, true, INK));
+        left.add(makeLabel("Fast. Reliable. Secure.", 28, 145, 300, 24, 15, false, INK));
+        left.add(makeIcon("hero.png", 270, 60, 190, 300, 290));
+        card.add(left);
 
-        JLabel title = new JLabel("Barangay Incident Reporting", SwingConstants.CENTER);
-        title.setFont(F_TITLE); title.setForeground(DARK);
-        g.gridy = 0; box.add(title, g);
+        residentTab = makeButton("Resident Access", 450, 40, 188, 34, INK, Color.WHITE);
+        adminTab = makeButton("Barangay Admin / Official", 642, 40, 188, 34, Color.WHITE, INK);
+        card.add(residentTab);
+        card.add(adminTab);
 
-        JLabel sub = new JLabel("Report concerns fast. Track them online.", SwingConstants.CENTER);
-        sub.setFont(F_BASE); sub.setForeground(LAVEND.darker());
-        g.gridy = 1; g.insets = new Insets(0, 0, 22, 0); box.add(sub, g);
+        userLabel = makeLabel("Resident ID / Email", 450, 95, 380, 18, 12, true, INK);
+        card.add(userLabel);
+        userField = makeField(450, 115, 380, 34);
+        card.add(userField);
 
-        cbRole.setFont(F_BASE); cbRole.setBackground(Color.WHITE);
-        pfPass.setFont(F_BASE);
-        pfPass.setBorder(new CompoundBorder(new LineBorder(LAVEND), new EmptyBorder(6, 8, 6, 8)));
+        card.add(makeLabel("Password", 450, 160, 380, 18, 12, true, INK));
+        passField = new JPasswordField();
+        passField.setBounds(450, 180, 380, 34);
+        passField.setBorder(userField.getBorder());
+        card.add(passField);
 
-        g.gridwidth = 1; g.insets = new Insets(8, 0, 8, 14);
-        String[] labels = {"User Type", "Username", "Password"};
-        JComponent[] comps = {cbRole, tfUser, pfPass};
-        for (int i = 0; i < 3; i++) {
-            g.gridy = 2 + i; g.gridx = 0; g.weightx = 0; box.add(label(labels[i]), g);
-            g.gridx = 1; g.weightx = 1; g.insets = new Insets(8, 0, 8, 0);
-            comps[i].setPreferredSize(new Dimension(220, 34));
-            box.add(comps[i], g);
-            g.insets = new Insets(8, 0, 8, 14);
-        }
+        JCheckBox remember = new JCheckBox("Remember me");
+        remember.setBounds(450, 222, 150, 24);
+        remember.setBackground(Color.WHITE);
+        card.add(remember);
+        JButton forgot = new JButton("Forgot Password?");
+        forgot.setBounds(670, 222, 160, 24);
+        forgot.setBorderPainted(false);
+        forgot.setContentAreaFilled(false);
+        forgot.setFocusPainted(false);
+        forgot.setForeground(MUTED);
+        card.add(forgot);
 
-        JButton login = button("Login", MINT);
-        JButton exit = button("Exit", SALMON);
-        JPanel btns = new JPanel(new GridLayout(1, 2, 12, 0));
-        btns.setOpaque(false);
-        btns.add(login); btns.add(exit);
-        g.gridx = 0; g.gridy = 5; g.gridwidth = 2; g.insets = new Insets(20, 0, 6, 0);
-        box.add(btns, g);
+        errorLabel = makeLabel(" ", 450, 250, 380, 20, 12, true, new Color(0xB91C1C));
+        card.add(errorLabel);
+        hintLabel = makeLabel(" ", 450, 322, 380, 16, 11, false, MUTED);
+        card.add(hintLabel);
 
-        JLabel hint = new JLabel("<html><center>Demo: <b>juan / 1234</b> (Resident)<br><b>admin / admin123</b> (Barangay Admin)</center></html>",
-                SwingConstants.CENTER);
-        hint.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        g.gridy = 6; g.insets = new Insets(10, 0, 0, 0); box.add(hint, g);
+        JButton loginButton = makeButton("Log In to Portal", 450, 275, 380, 40, INK, Color.WHITE);
+        card.add(loginButton);
+        JLabel orLabel = makeLabel("OR", 450, 344, 380, 16, 11, false, MUTED);
+        orLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        card.add(orLabel);
+        JButton registerButton = makeButton("Register New Account", 450, 366, 380, 38, Color.WHITE, INK);
+        card.add(registerButton);
+        JButton emergencyButton = makeButton("Emergency Quick Report (Guest)", 450, 412, 380, 38, Color.WHITE, INK);
+        card.add(emergencyButton);
 
-        login.addActionListener(e -> doLogin());
-        exit.addActionListener(e -> endProgram());          
-        pfPass.addActionListener(e -> doLogin());
+        residentTab.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                adminMode = false;
+                updateMode();
+            }
+        });
+        adminTab.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                adminMode = true;
+                updateMode();
+            }
+        });
+        ActionListener loginListener = new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                doLogin();
+            }
+        };
+        loginButton.addActionListener(loginListener);
+        userField.addActionListener(loginListener);
+        passField.addActionListener(loginListener);
+        forgot.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(null, "Please visit the Barangay Hall with a valid ID to reset your password.");
+            }
+        });
+        registerButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                doRegister();
+            }
+        });
+        emergencyButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                doEmergency();
+            }
+        });
 
-        page.add(box);
-        add(page);
+        updateMode();
+    }
+
+    private void updateMode() {
+        residentTab.setBackground(adminMode ? Color.WHITE : INK);
+        residentTab.setForeground(adminMode ? INK : Color.WHITE);
+        adminTab.setBackground(adminMode ? INK : Color.WHITE);
+        adminTab.setForeground(adminMode ? Color.WHITE : INK);
+        userLabel.setText(adminMode ? "Official ID / Username" : "Resident ID / Email");
+        hintLabel.setText(adminMode ? "Demo account - ID: admin   Password: admin123"
+                                    : "Demo account - ID: resident   Password: 1234");
+        errorLabel.setText(" ");
+        userField.setText("");
+        passField.setText("");
     }
 
     private void doLogin() {
-        String u = tfUser.getText().trim().toLowerCase();
-        String p = new String(pfPass.getPassword());
-        String role = (String) cbRole.getSelectedItem();
-        String[] rec = USERS.get(u);
+        String id = userField.getText().trim();
+        String pw = new String(passField.getPassword());
+        String role = adminMode ? "admin" : "resident";
 
-        if (rec == null || !rec[0].equals(p) || !rec[1].equals(role)) {
-            JOptionPane.showMessageDialog(this, "Invalid credentials or wrong user type.",
-                    "Login failed", JOptionPane.ERROR_MESSAGE);
+        if (id.isEmpty() || pw.isEmpty()) {
+            errorLabel.setText("Please enter your ID and password.");
             return;
         }
-        dispose();                                           
-        if (role.equals("Resident")) {
-            new Page_RESIDENT(rec[2]).setVisible(true);       
-        } else {
-            new Page_BRGYADMIN(rec[2]).setVisible(true);          
+        for (String[] u : users) {
+            if (u[0].equalsIgnoreCase(id) && u[1].equals(pw) && u[4].equals(role)) {
+                currentUser = u;
+                if (adminMode) {
+                    showPage(new Page_BRGYADMIN(), SLIDE_LEFT);
+                } else {
+                    showPage(new Page_RESIDENT(), SLIDE_LEFT);
+                }
+                return;
+            }
         }
+        errorLabel.setText("Invalid credentials for this access type.");
     }
 
-    public static void main(String[] args) {                 
-        useLookAndFeel();
-        SwingUtilities.invokeLater(() -> new Page_LOGIN().setVisible(true));
+    private void doRegister() {
+        JTextField name = new JTextField();
+        JTextField purok = new JTextField();
+        JTextField id = new JTextField();
+        JPasswordField pw = new JPasswordField();
+        JPanel form = new JPanel(new GridLayout(0, 1, 0, 4));
+        form.add(new JLabel("Full name"));
+        form.add(name);
+        form.add(new JLabel("Purok / Street"));
+        form.add(purok);
+        form.add(new JLabel("Resident ID / Email"));
+        form.add(id);
+        form.add(new JLabel("Password"));
+        form.add(pw);
+
+        int choice = JOptionPane.showConfirmDialog(null, form, "Register New Account",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) return;
+
+        if (name.getText().trim().isEmpty() || id.getText().trim().isEmpty() || pw.getPassword().length == 0) {
+            JOptionPane.showMessageDialog(null, "Name, ID and password are required.");
+            return;
+        }
+        for (String[] u : users) {
+            if (u[0].equalsIgnoreCase(id.getText().trim())) {
+                JOptionPane.showMessageDialog(null, "That ID is already registered.");
+                return;
+            }
+        }
+        users.add(new String[]{id.getText().trim(), new String(pw.getPassword()), name.getText().trim(),
+                purok.getText().trim().isEmpty() ? "Purok 1" : purok.getText().trim(), "resident"});
+        JOptionPane.showMessageDialog(null, "Account created. You can now log in.");
+    }
+
+    private void doEmergency() {
+        JTextField name = new JTextField();
+        JTextField location = new JTextField();
+        JTextArea description = makeTextArea();
+        description.setRows(4);
+        JPanel form = new JPanel(new GridLayout(0, 1, 0, 4));
+        form.add(new JLabel("Your name (optional)"));
+        form.add(name);
+        form.add(new JLabel("Location of emergency"));
+        form.add(location);
+        form.add(new JLabel("What is happening?"));
+        form.add(new JScrollPane(description));
+
+        int choice = JOptionPane.showConfirmDialog(null, form, "Emergency Quick Report (Guest)",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) return;
+
+        if (location.getText().trim().isEmpty() || description.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Location and description are required.");
+            return;
+        }
+        Incident in = new Incident(nextCaseId(), "Issue", "Peace & Order", "Emergency Report",
+                name.getText().trim().isEmpty() ? "Guest" : name.getText().trim(), "guest",
+                location.getText().trim(), description.getText().trim(), "", daysAgo(0), "High", "Submitted");
+        reports.add(in);
+        addLog("New Report Received", "Case " + in.id + " - " + in.title);
+        JOptionPane.showMessageDialog(null, "Your emergency report was sent to the barangay.\nCase No.: " + in.id
+                + "\nFor life-threatening emergencies please also call 911.");
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("e-Barangay Report System (B.I.R.S.)");
+        frame.setSize(PAGE_W, PAGE_H + 40);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null);
+        frame.add(root);
+        showPage(new Page_LOGIN());
+        frame.setVisible(true);
     }
 }
