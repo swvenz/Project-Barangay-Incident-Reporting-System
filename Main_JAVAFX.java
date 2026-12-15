@@ -43,7 +43,7 @@ public class Main_JAVAFX extends Application {
         splash.setPadding(new Insets(30));
         splash.setStyle("-fx-background-color: #F6F7F8;");
 
-        stage.setTitle("e-Barangay Report System (B.I.R.S.)");
+        stage.setTitle("Barangay Incident Report System (B.I.R.S.)");
         stage.getIcons().add(logo);
         stage.setScene(new Scene(splash, 1100, 700));
         stage.setResizable(false);
