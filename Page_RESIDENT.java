@@ -21,7 +21,7 @@ public class Page_RESIDENT extends Page_BASE {
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
         header.add(makeIcon("logo.png", 40, 20, 10, 40, 40));
-        header.add(makeLabel("<html><b>e-Barangay</b><br>Resident Portal</html>", 68, 10, 200, 40, 12, false, INK));
+        header.add(makeLabel("<html><b>Barangay</b><br>Incident Resident Portal</html>", 68, 10, 200, 40, 12, false, INK));
         add(header);
 
         int x = 290;
