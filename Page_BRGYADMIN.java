@@ -43,7 +43,7 @@ public class Page_BRGYADMIN extends Page_BASE {
         sidebar.setBackground(Color.WHITE);
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, LINE));
         sidebar.add(makeIcon("logo.png", 40, 12, 10, 40, 40));
-        sidebar.add(makeLabel("<html><b>e-Barangay</b><br>Report System</html>", 60, 10, 150, 40, 12, false, INK));
+        sidebar.add(makeLabel("<html><b>Barangay</b><br> Incident Report System</html>", 60, 10, 150, 40, 12, false, INK));
         add(sidebar);
 
         for (int i = 0; i < VIEWS.length; i++) {
