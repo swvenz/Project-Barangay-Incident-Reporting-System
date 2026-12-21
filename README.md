@@ -2,7 +2,7 @@
 - Alyanna Marquez
 - Rysa Esguerra
 - Bruce Ambayec
-- Ian Barbosa
+- Ian Adelante
 - Kurt Policarpio
 - Andrei Sietereales
 
