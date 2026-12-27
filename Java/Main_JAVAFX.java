@@ -1,5 +1,4 @@
-package Java;
-// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
+package birs;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -18,11 +17,9 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import javax.swing.SwingUtilities;
-
 import java.awt.Dimension;
 
 public class Main_JAVAFX extends Application {
-
     @Override
     public void start(Stage stage) {
         Image logo = new Image(getClass().getResourceAsStream("/images/logo.png"));
@@ -30,16 +27,12 @@ public class Main_JAVAFX extends Application {
         ImageView logoView = new ImageView(logo);
         logoView.setFitWidth(150);
         logoView.setPreserveRatio(true);
-
         Label title = new Label("Barangay Incident Reporting System");
         title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1E222B;");
-
         Label sub = new Label("Fast. Reliable. Secure.");
         sub.setStyle("-fx-text-fill: #6B7280;");
-
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.setPrefSize(30, 30);
-
         VBox splash = new VBox(12, logoView, title, sub, spinner);
         splash.setAlignment(Pos.CENTER);
         splash.setPadding(new Insets(30));
@@ -54,7 +47,7 @@ public class Main_JAVAFX extends Application {
         SwingNode swingNode = new SwingNode();
         SwingUtilities.invokeLater(() -> {
             Page_BASE.root.setPreferredSize(new Dimension(Page_BASE.PAGE_W, Page_BASE.PAGE_H));
-            Page_BASE.showPage(new Page_LOGIN());      
+            Page_BASE.showPage(new Page_LOGIN());
             swingNode.setContent(Page_BASE.root);
         });
 
