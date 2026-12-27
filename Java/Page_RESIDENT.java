@@ -1,4 +1,4 @@
-// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
+package birs;
 
 import javax.swing.*;
 import java.awt.*;
@@ -6,7 +6,6 @@ import java.awt.event.*;
 import java.util.ArrayList;
 
 public class Page_RESIDENT extends Page_BASE {
-
     private static final String[] TABS = {"Dashboard", "File Blotter", "Report Issue", "Track Status"};
 
     private AnimatedPanel contentPanel;
@@ -98,8 +97,8 @@ public class Page_RESIDENT extends Page_BASE {
         JPanel issueCard = createActionCard(false, 560, 70, 500, 120);
         page.add(blotterCard);
         page.add(issueCard);
-        slideIn(blotterCard, -90, 0, INTRO);       
-        slideIn(issueCard, 90, 0, INTRO);           
+        slideIn(blotterCard, -90, 0, INTRO);
+        slideIn(issueCard, 90, 0, INTRO);
 
         JPanel form = createIncidentForm(false, "Submit New Incident / Issue", 500);
         form.setLocation(40, 210);
@@ -157,21 +156,13 @@ public class Page_RESIDENT extends Page_BASE {
     private JPanel createIncidentForm(final boolean blotter, String heading, int width) {
         final JPanel card = makeCard(0, 0, width, 100, Color.WHITE);
         card.add(makeLabel(heading, 16, 10, width - 32, 26, 16, true, INK));
-        int half = (width - 48) / 2;
         int y = 44;
 
-        card.add(makeLabel("Category", 16, y, half, 16, 12, true, INK));
-        card.add(makeLabel("Urgency", 32 + half, y, half, 16, 12, true, INK));
-        String[] categories = blotter
-                ? new String[]{"Dispute / Legal Filing", "Property Dispute", "Physical Altercation", "Harassment", "Theft / Loss"}
-                : new String[]{"Infrastructure", "Public Nuisance", "Peace & Order", "Sanitation", "Safety"};
+        card.add(makeLabel("Category", 16, y, width - 32, 16, 12, true, INK));
+        String[] categories = blotter ? BLOTTER_CATEGORIES : ISSUE_CATEGORIES;
         final JComboBox<String> categoryBox = new JComboBox<String>(categories);
-        categoryBox.setBounds(16, y + 18, half, 28);
+        categoryBox.setBounds(16, y + 18, width - 32, 28);
         card.add(categoryBox);
-        final JComboBox<String> urgencyBox = new JComboBox<String>(URGENCIES);
-        urgencyBox.setSelectedItem("Medium");
-        urgencyBox.setBounds(32 + half, y + 18, half, 28);
-        card.add(urgencyBox);
         y += 54;
 
         card.add(makeLabel("Subject", 16, y, 200, 16, 12, true, INK));
@@ -196,7 +187,7 @@ public class Page_RESIDENT extends Page_BASE {
         card.add(makeScroll(descriptionArea, 16, y + 18, width - 32, 70));
         y += 96;
 
-        final String[] mediaName = {""};
+        final java.util.List<java.io.File> chosenFiles = new java.util.ArrayList<java.io.File>();
         final JLabel fileLabel = makeLabel("No file uploaded (photos / videos)", 200, y, width - 216, 30, 11, false, MUTED);
         JButton uploadButton = makeButton("Upload Photos / Videos", 16, y, 176, 30, Color.WHITE, INK);
         card.add(uploadButton);
@@ -211,13 +202,16 @@ public class Page_RESIDENT extends Page_BASE {
         uploadButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 JFileChooser chooser = new JFileChooser();
+                chooser.setMultiSelectionEnabled(true);
+                chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                        "Photos and videos", "jpg", "jpeg", "png", "gif", "bmp", "mp4", "mov", "avi", "mkv", "webm"));
                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-                    mediaName[0] = chooser.getSelectedFile().getName();
-                    fileLabel.setText("Attached: " + mediaName[0]);
+                    chosenFiles.clear();
+                    for (java.io.File f : chooser.getSelectedFiles()) chosenFiles.add(f);
+                    fileLabel.setText("Attached: " + chosenFiles.size() + " file(s)");
                 }
             }
         });
-
         submitButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (subjectField.getText().trim().isEmpty() || locationField.getText().trim().isEmpty()
@@ -225,17 +219,27 @@ public class Page_RESIDENT extends Page_BASE {
                     JOptionPane.showMessageDialog(null, "Please fill in the subject, location and description.");
                     return;
                 }
-
                 String description = descriptionArea.getText().trim();
                 if (blotter && !respondentField.getText().trim().isEmpty()) {
                     description += "\nRespondent: " + respondentField.getText().trim();
                 }
-
-                Incident in = new Incident(nextCaseId(), blotter ? "Blotter" : "Issue",
+                String caseId = nextCaseId();
+                StringBuilder media = new StringBuilder();
+                try {
+                    for (int k = 0; k < chosenFiles.size(); k++) {
+                        if (k > 0) media.append(MEDIA_SEP);
+                        media.append(saveMedia(chosenFiles.get(k), caseId, k + 1));
+                    }
+                } catch (java.io.IOException ex) {
+                    JOptionPane.showMessageDialog(null, "Could not save the attachment: " + ex.getMessage());
+                    return;
+                }
+                Incident in = new Incident(caseId, blotter ? "Blotter" : "Issue",
                         (String) categoryBox.getSelectedItem(), subjectField.getText().trim(),
                         currentUser[2], currentUser[0], locationField.getText().trim(), description,
-                        mediaName[0], daysAgo(0), (String) urgencyBox.getSelectedItem(), "Submitted");
-                reports.add(in);                                  
+                        media.toString(), daysAgo(0), "Submitted");
+                reports.add(in);
+                Database.insertIncident(in);
                 addLog("New Report Received", "Case " + in.id + " - " + in.title);
                 showToast(Page_RESIDENT.this, "Submitted! Case " + in.id + " - follow it under Track Status.",
                         Page_RESIDENT.this.getWidth() - 370, 72);
@@ -259,8 +263,9 @@ public class Page_RESIDENT extends Page_BASE {
 
         final JTextField searchField = makeField(16, 14, 240, 30);
         card.add(searchField);
-        String[] filterItems = {"All statuses", STATUSES[0], STATUSES[1], STATUSES[2], STATUSES[3]};
-        final JComboBox<String> filterBox = new JComboBox<String>(filterItems);
+        final JComboBox<String> filterBox = new JComboBox<String>(STATUSES);
+        filterBox.insertItemAt("All statuses", 0);
+        filterBox.setSelectedIndex(0);
         filterBox.setBounds(266, 14, 160, 30);
         card.add(filterBox);
         JButton searchButton = makeButton("Search", 436, 14, 90, 30, INK, Color.WHITE);
@@ -295,7 +300,7 @@ public class Page_RESIDENT extends Page_BASE {
             if (limit > 0 && shown >= limit) break;
             JPanel caseCard = createCaseCard(in, 0, y, width - 8, baseDelay + shown * 80);
             list.add(caseCard);
-            slideIn(caseCard, -60, 0, baseDelay + shown * 80);     
+            slideIn(caseCard, -60, 0, baseDelay + shown * 80);
             y += 105;
             shown++;
         }
@@ -318,7 +323,7 @@ public class Page_RESIDENT extends Page_BASE {
         card.add(makeLabel(d.length() > 100 ? d.substring(0, 97) + "..." : d, 12, 48, w - 40, 16, 11, false, MUTED));
 
         JProgressBar bar = new JProgressBar(0, 100);
-        animateBar(bar, (statusStep(in.status) + 1) * 25, delay + 250);      
+        animateBar(bar, (statusStep(in.status) + 1) * 25, delay + 250);
         bar.setForeground(statusColor(in.status));
         bar.setBackground(new Color(0xE5E7EB));
         bar.setBorderPainted(false);
@@ -338,11 +343,11 @@ public class Page_RESIDENT extends Page_BASE {
     private void showDetails(Incident in) {
         String msg = "Case " + in.id + " (" + in.kind + ")\n"
                 + "Subject: " + in.title + "\nCategory: " + in.category + "\nLocation: " + in.location
-                + "\nDate filed: " + in.date + "\nUrgency: " + in.urgency
+                + "\nDate filed: " + in.date
                 + "\nStatus: " + in.status + (in.verified ? " (verified by barangay)" : "")
                 + "\nAssigned to: " + in.assignedTo
                 + "\n\nYour report:\n" + in.description
-                + "\n\nBarangay note:\n" + (in.note.isEmpty() ? "No notes yet." : in.note);
+                + "\n\nBarangay notes:\n" + noteHistory(in);
         JTextArea area = makeTextArea();
         area.setText(msg);
         area.setEditable(false);
