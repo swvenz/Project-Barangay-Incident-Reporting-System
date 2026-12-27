@@ -1,4 +1,4 @@
-// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
+package birs;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -8,31 +8,30 @@ import java.awt.event.*;
 import java.util.ArrayList;
 
 public class Page_BRGYADMIN extends Page_BASE {
-
-    private static final String[] VIEWS = {"Dashboard", "Review Reports", "Incident Blotters",
-            "Assign & Update", "Database Records", "Analytics"};
+    private static final String[] VIEWS = {"Dashboard", "Analytics"};
     private static final String[] STAFF = {"Unassigned", "Barangay Tanod", "Kagawad on Duty",
             "Maintenance / Engineering", "Sanitation Team", "Lupon Tagapamayapa"};
 
     private AnimatedPanel contentPanel;
     private JLabel pageTitle;
-    private JButton[] navButtons = new JButton[6];
+    private JButton[] navButtons = new JButton[2];
 
     private JLabel[] statValues;
     private JTextArea summaryArea;
 
-    private int viewMode = 0;      
     private JTable table;
     private DefaultTableModel tableModel;
     private ArrayList<Incident> rows = new ArrayList<Incident>();
     private JTextField searchField;
-    private JComboBox<String> statusFilter;
+    private JComboBox<String> typeFilter, categoryFilter, statusFilter, sortBox;
     private boolean loading = false;
     private Incident currentReport = null;
     private JLabel reviewEmpty, headingLabel, metaLabel, attachLabel;
+    private JComboBox<String> attachBox;
+    private JButton attachView, verifyButton;
     private FadeLabel feedbackLabel;
     private JPanel reviewForm;
-    private JTextArea reportSummary, noteArea;
+    private JTextArea reportSummary, noteArea, historyArea;
     private JComboBox<String> statusBox, assignBox;
 
     public Page_BRGYADMIN() {
@@ -43,7 +42,7 @@ public class Page_BRGYADMIN extends Page_BASE {
         sidebar.setBackground(Color.WHITE);
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, LINE));
         sidebar.add(makeIcon("logo.png", 40, 12, 10, 40, 40));
-        sidebar.add(makeLabel("<html><b>Barangay</b><br> Incident Report System</html>", 60, 10, 150, 40, 12, false, INK));
+        sidebar.add(makeLabel("<html><b>Barangay</b><br>Incident Report System</html>", 60, 10, 150, 40, 12, false, INK));
         add(sidebar);
 
         for (int i = 0; i < VIEWS.length; i++) {
@@ -92,25 +91,12 @@ public class Page_BRGYADMIN extends Page_BASE {
         summaryArea = null;
         currentReport = null;
 
-        JPanel view;
-        if (name.equals("Dashboard")) {
-            view = createDashboard();
-        } else if (name.equals("Review Reports")) {
-            view = createReportsView(1, "Reports Awaiting Review");
-        } else if (name.equals("Incident Blotters")) {
-            view = createReportsView(2, "Incident Blotters");
-        } else if (name.equals("Assign & Update")) {
-            view = createReportsView(3, "Active Cases - Assign & Update");
-        } else if (name.equals("Database Records")) {
-            view = createRecordsView();
-        } else {
-            view = createAnalyticsView();
-        }
+        JPanel view = name.equals("Dashboard") ? createDashboard() : createAnalyticsView();
 
         JScrollPane scroll = new JScrollPane(view);
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
-        contentPanel.swap(scroll, FADE);       
+        contentPanel.swap(scroll, FADE);
 
         for (int i = 0; i < VIEWS.length; i++) {
             boolean active = VIEWS[i].equals(name);
@@ -123,7 +109,7 @@ public class Page_BRGYADMIN extends Page_BASE {
     private JPanel createDashboard() {
         JPanel view = new JPanel(null);
         view.setBackground(BG);
-        view.setPreferredSize(new Dimension(860, 870));
+        view.setPreferredSize(new Dimension(860, 1020));
 
         statValues = new JLabel[4];
         String[] titles = {"Total Reports", "Pending Review", "Assigned / Active", "Resolved"};
@@ -134,25 +120,14 @@ public class Page_BRGYADMIN extends Page_BASE {
             statValues[i] = makeLabel("0", 14, 32, 170, 38, 30, true, textColor);
             card.add(statValues[i]);
             view.add(card);
-            slideIn(card, 0, -40, INTRO + i * 80);      
+            slideIn(card, 0, -40, INTRO + i * 80);
         }
 
-        JPanel reports = createReportsView(0, "Incident Review & Management Table");
-        reports.setBounds(0, 110, 860, 530);
+        JPanel reports = createReportsView();
+        reports.setBounds(0, 110, 860, 690);
         view.add(reports);
 
-        view.add(createSummaryCard(655));
-        return view;
-    }
-
-    private JPanel createRecordsView() {
-        JPanel view = new JPanel(null);
-        view.setBackground(BG);
-        view.setPreferredSize(new Dimension(860, 870));
-        JPanel reports = createReportsView(0, "Database Records (all reports and blotters)");
-        reports.setBounds(0, 15, 860, 530);
-        view.add(reports);
-        view.add(createSummaryCard(560));
+        view.add(createSummaryCard(815));
         return view;
     }
 
@@ -162,6 +137,7 @@ public class Page_BRGYADMIN extends Page_BASE {
         card.add(makeLabel("Database Summary", 54, 12, 300, 28, 16, true, INK));
         summaryArea = new JTextArea();
         summaryArea.setEditable(false);
+        ((javax.swing.text.DefaultCaret) summaryArea.getCaret()).setUpdatePolicy(javax.swing.text.DefaultCaret.NEVER_UPDATE);
         summaryArea.setOpaque(false);
         summaryArea.setFont(new Font("SansSerif", Font.PLAIN, 13));
         summaryArea.setBounds(16, 50, 790, 130);
@@ -187,29 +163,39 @@ public class Page_BRGYADMIN extends Page_BASE {
         }
     }
 
-    private JPanel createReportsView(int mode, String title) {
-        viewMode = mode;
+    private JPanel createReportsView() {
         JPanel view = new JPanel(null);
         view.setBackground(BG);
-        view.setPreferredSize(new Dimension(860, 530));
+        view.setPreferredSize(new Dimension(860, 690));
 
-        JPanel tableCard = makeCard(20, 0, 820, 250, Color.WHITE);
+        JPanel tableCard = makeCard(20, 0, 820, 290, Color.WHITE);
         view.add(tableCard);
-        tableCard.add(makeLabel(title, 14, 8, 330, 28, 16, true, INK));
+        tableCard.add(makeLabel("Incident Review & Management Table", 14, 8, 330, 28, 16, true, INK));
 
         searchField = makeField(345, 8, 150, 28);
         searchField.setToolTipText("Search case no., title or resident, then press Enter");
         tableCard.add(searchField);
-        String[] filterItems = {"All statuses", STATUSES[0], STATUSES[1], STATUSES[2], STATUSES[3]};
-        statusFilter = new JComboBox<String>(filterItems);
-        statusFilter.setBounds(500, 8, 115, 28);
+        typeFilter = new JComboBox<String>(new String[]{"All types", "Blotter", "Issue"});
+        typeFilter.setBounds(14, 44, 150, 28);
+        tableCard.add(typeFilter);
+        categoryFilter = new JComboBox<String>();
+        categoryFilter.setBounds(172, 44, 240, 28);
+        fillCategories();
+        tableCard.add(categoryFilter);
+        statusFilter = new JComboBox<String>(STATUSES);
+        statusFilter.insertItemAt("All statuses", 0);
+        statusFilter.setSelectedIndex(0);
+        statusFilter.setBounds(420, 44, 180, 28);
         tableCard.add(statusFilter);
+        sortBox = new JComboBox<String>(new String[]{"Newest first", "Oldest first"});
+        sortBox.setBounds(608, 44, 194, 28);
+        tableCard.add(sortBox);
         JButton resetButton = makeButton("Reset", 620, 8, 80, 28, Color.WHITE, INK);
         tableCard.add(resetButton);
-        JButton deleteButton = makeButton("Delete", 706, 8, 96, 28, Color.WHITE, INK);
-        tableCard.add(deleteButton);
+        JButton rejectButton = makeButton("Reject", 706, 8, 96, 28, Color.WHITE, INK);
+        tableCard.add(rejectButton);
 
-        String[] columns = {"Case ID", "Incident Type", "Resident", "Date", "Urgency", "Status"};
+        String[] columns = {"Case ID", "Incident Type", "Resident", "Date", "Status"};
         tableModel = new DefaultTableModel(columns, 0) {
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -223,11 +209,10 @@ public class Page_BRGYADMIN extends Page_BASE {
         table.setSelectionForeground(INK);
         table.getTableHeader().setReorderingAllowed(false);
         table.getColumnModel().getColumn(1).setPreferredWidth(170);
-        table.getColumnModel().getColumn(4).setCellRenderer(new PillRenderer(true));
-        table.getColumnModel().getColumn(5).setCellRenderer(new PillRenderer(false));
-        tableCard.add(makeScroll(table, 14, 44, 790, 192));
+        table.getColumnModel().getColumn(4).setCellRenderer(new PillRenderer());
+        tableCard.add(makeScroll(table, 14, 80, 790, 196));
 
-        JPanel reviewCard = makeCard(20, 265, 820, 250, Color.WHITE);
+        JPanel reviewCard = makeCard(20, 305, 820, 375, Color.WHITE);
         view.add(reviewCard);
 
         reviewEmpty = new JLabel("<html><div style='text-align:center'>Select a report from the table above to<br>"
@@ -236,12 +221,12 @@ public class Page_BRGYADMIN extends Page_BASE {
         reviewEmpty.setVerticalTextPosition(SwingConstants.BOTTOM);
         reviewEmpty.setHorizontalTextPosition(SwingConstants.CENTER);
         reviewEmpty.setForeground(MUTED);
-        reviewEmpty.setBounds(0, 0, 816, 246);
+        reviewEmpty.setBounds(0, 0, 816, 371);
         reviewCard.add(reviewEmpty);
 
         reviewForm = new JPanel(null);
         reviewForm.setOpaque(false);
-        reviewForm.setBounds(0, 0, 816, 246);
+        reviewForm.setBounds(0, 0, 816, 371);
         reviewCard.add(reviewForm);
 
         headingLabel = makeLabel("", 16, 10, 390, 22, 15, true, INK);
@@ -255,9 +240,17 @@ public class Page_BRGYADMIN extends Page_BASE {
         reviewForm.add(makeLabel("Attachment", 16, 172, 200, 16, 12, true, INK));
         attachLabel = makeLabel("", 16, 190, 390, 18, 12, false, INK);
         reviewForm.add(attachLabel);
-        reviewForm.add(makeLabel("Assign Status & Update Record", 430, 10, 370, 22, 15, true, INK));
+        attachBox = new JComboBox<String>();
+        attachBox.setBounds(16, 190, 270, 28);
+        reviewForm.add(attachBox);
+        attachView = makeButton("View", 294, 190, 112, 28, INK, Color.WHITE);
+        attachView.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) { openAttachment((String) attachBox.getSelectedItem()); }
+        });
+        reviewForm.add(attachView);
 
-        JButton verifyButton = makeButton("Verify Incident", 430, 38, 370, 32, INK, Color.WHITE);
+        reviewForm.add(makeLabel("Assign Status & Update Record", 430, 10, 370, 22, 15, true, INK));
+        verifyButton = makeButton("Verify Incident", 430, 38, 370, 32, INK, Color.WHITE);
         reviewForm.add(verifyButton);
         reviewForm.add(makeLabel("Set Status", 430, 78, 170, 16, 12, true, INK));
         statusBox = new JComboBox<String>(STATUSES);
@@ -267,10 +260,9 @@ public class Page_BRGYADMIN extends Page_BASE {
         assignBox = new JComboBox<String>(STAFF);
         assignBox.setBounds(615, 96, 185, 28);
         reviewForm.add(assignBox);
-        reviewForm.add(makeLabel("Add Record Note / Dispatch Tanod", 430, 130, 370, 16, 12, true, INK));
+        reviewForm.add(makeLabel("Add Follow-up Note / Dispatch Tanod", 430, 130, 370, 16, 12, true, INK));
         noteArea = makeTextArea();
         reviewForm.add(makeScroll(noteArea, 430, 148, 370, 48));
-
         JButton updateButton = makeButton("Update Database", 430, 204, 180, 34, LIME, INK);
         reviewForm.add(updateButton);
         feedbackLabel = new FadeLabel(" ");
@@ -279,6 +271,27 @@ public class Page_BRGYADMIN extends Page_BASE {
         feedbackLabel.setBounds(622, 204, 180, 34);
         reviewForm.add(feedbackLabel);
 
+        reviewForm.add(makeLabel("Barangay Notes History", 16, 246, 300, 16, 12, true, INK));
+        historyArea = makeTextArea();
+        historyArea.setEditable(false);
+        ((javax.swing.text.DefaultCaret) historyArea.getCaret()).setUpdatePolicy(javax.swing.text.DefaultCaret.NEVER_UPDATE);
+        reviewForm.add(makeScroll(historyArea, 16, 264, 784, 96));
+
+        typeFilter.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                loading = true;
+                fillCategories();
+                loading = false;
+                loadTable();
+            }
+        });
+        ActionListener reload = new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (!loading) loadTable();
+            }
+        };
+        categoryFilter.addActionListener(reload);
+        sortBox.addActionListener(reload);
         searchField.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 loadTable();
@@ -292,13 +305,15 @@ public class Page_BRGYADMIN extends Page_BASE {
         resetButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 searchField.setText("");
+                typeFilter.setSelectedIndex(0);
                 statusFilter.setSelectedIndex(0);
+                sortBox.setSelectedIndex(0);
                 loadTable();
             }
         });
-        deleteButton.addActionListener(new ActionListener() {
+        rejectButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                deleteReport();
+                rejectReport();
             }
         });
         verifyButton.addActionListener(new ActionListener() {
@@ -323,28 +338,33 @@ public class Page_BRGYADMIN extends Page_BASE {
         return view;
     }
 
-    private boolean matchesMode(Incident in) {
-        if (viewMode == 1) return in.status.equals("Submitted") || in.status.equals("Under Review");
-        if (viewMode == 2) return in.kind.equals("Blotter");
-        if (viewMode == 3) return !in.status.equals("Resolved");
-        return true;
+    private void fillCategories() {
+        String type = (String) typeFilter.getSelectedItem();
+        categoryFilter.removeAllItems();
+        categoryFilter.addItem("All categories");
+        if (!type.equals("Issue")) for (String c : BLOTTER_CATEGORIES) categoryFilter.addItem(c);
+        if (!type.equals("Blotter")) for (String c : ISSUE_CATEGORIES) categoryFilter.addItem(c);
     }
 
     private void loadTable() {
         String selectedId = currentReport == null ? null : currentReport.id;
         String query = searchField.getText().trim().toLowerCase();
+        String typeChoice = (String) typeFilter.getSelectedItem();
+        String categoryChoice = (String) categoryFilter.getSelectedItem();
         String statusChoice = (String) statusFilter.getSelectedItem();
+        boolean newestFirst = sortBox.getSelectedIndex() == 0;
 
         loading = true;
         rows.clear();
         tableModel.setRowCount(0);
-        for (int i = reports.size() - 1; i >= 0; i--) {
-            Incident in = reports.get(i);
-            if (!matchesMode(in)) continue;
+        for (int i = 0; i < reports.size(); i++) {
+            Incident in = reports.get(newestFirst ? reports.size() - 1 - i : i);
+            if (!typeChoice.equals("All types") && !in.kind.equals(typeChoice)) continue;
+            if (!categoryChoice.equals("All categories") && !in.category.equals(categoryChoice)) continue;
             if (!statusChoice.equals("All statuses") && !in.status.equals(statusChoice)) continue;
             if (!query.isEmpty() && !(in.id + " " + in.title + " " + in.reporter).toLowerCase().contains(query)) continue;
             rows.add(in);
-            tableModel.addRow(new Object[]{in.id, in.title, in.reporter, in.date, in.urgency, in.status});
+            tableModel.addRow(new Object[]{in.id, in.title, in.reporter, in.date, in.status});
         }
         Incident keep = null;
         for (int r = 0; r < rows.size(); r++) {
@@ -358,6 +378,29 @@ public class Page_BRGYADMIN extends Page_BASE {
         showReview(keep);
     }
 
+    private void openAttachment(String name) {
+        if (name == null) return;
+        java.io.File f = new java.io.File(UPLOAD_DIR, name);
+        if (!f.exists()) {
+            JOptionPane.showMessageDialog(null, "File not found: " + f.getAbsolutePath()
+                    + "\n(The uploads folder must be next to where the app is run.)");
+            return;
+        }
+        try {
+            if (isImageFile(name)) {
+                ImageIcon icon = new ImageIcon(f.getAbsolutePath());
+                int w = icon.getIconWidth(), h = icon.getIconHeight();
+                double scale = Math.min(1.0, Math.min(700.0 / w, 500.0 / h));
+                Image img = icon.getImage().getScaledInstance((int) (w * scale), (int) (h * scale), Image.SCALE_SMOOTH);
+                JOptionPane.showMessageDialog(null, new JLabel(new ImageIcon(img)), name, JOptionPane.PLAIN_MESSAGE);
+            } else {
+                Desktop.getDesktop().open(f);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "Could not open the file: " + ex.getMessage());
+        }
+    }
+
     private void showReview(Incident in) {
         currentReport = in;
         reviewEmpty.setVisible(in == null);
@@ -369,16 +412,24 @@ public class Page_BRGYADMIN extends Page_BASE {
                 + (in.verified ? "  |  VERIFIED" : ""));
         reportSummary.setText(in.description);
         reportSummary.setCaretPosition(0);
-        attachLabel.setText(in.media == null || in.media.isEmpty() ? "No photos or videos attached." : in.media);
+        attachBox.removeAllItems();
+        boolean hasMedia = in.media != null && !in.media.isEmpty();
+        if (hasMedia) for (String m : in.media.split("\\" + MEDIA_SEP)) attachBox.addItem(m);
+        attachBox.setVisible(hasMedia);
+        attachView.setVisible(hasMedia);
+        attachLabel.setText(hasMedia ? "" : "No photos or videos attached.");
         statusBox.setSelectedItem(in.status);
         assignBox.setSelectedItem(in.assignedTo);
-        noteArea.setText(in.note);
+        noteArea.setText("");
+        historyArea.setText(noteHistory(in));
+        verifyButton.setEnabled(!in.status.equals("Rejected"));
     }
 
     private void verifyReport() {
         if (currentReport == null) return;
         currentReport.verified = true;
         if (currentReport.status.equals("Submitted")) currentReport.status = "Under Review";
+        Database.updateIncident(currentReport);
         addLog("Incident Verified", "Case " + currentReport.id + " verified by " + currentUser[2] + ".");
         afterChange("Incident verified.");
     }
@@ -387,37 +438,40 @@ public class Page_BRGYADMIN extends Page_BASE {
         if (currentReport == null) return;
         currentReport.status = (String) statusBox.getSelectedItem();
         currentReport.assignedTo = (String) assignBox.getSelectedItem();
-        currentReport.note = noteArea.getText().trim();
+        addNote(currentReport, noteArea.getText().trim());
+        Database.updateIncident(currentReport);
         addLog("Record Updated Successfully", "Case " + currentReport.id + " set to " + currentReport.status
                 + ", assigned to " + currentReport.assignedTo + ".");
         afterChange("Record updated successfully.");
     }
 
-    private void deleteReport() {
+    private void rejectReport() {
         if (currentReport == null) {
             JOptionPane.showMessageDialog(null, "Select a report first.");
             return;
         }
-        int choice = JOptionPane.showConfirmDialog(null, "Delete case " + currentReport.id + " permanently?",
-                "Confirm delete", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (currentReport.status.equals("Rejected")) {
+            JOptionPane.showMessageDialog(null, "This report is already rejected.");
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(null, "Reject case " + currentReport.id + "?",
+                "Confirm reject", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (choice != JOptionPane.YES_OPTION) return;
-        reports.remove(currentReport);
-        addLog("Record Deleted", "Case " + currentReport.id + " removed from the database.");
-        currentReport = null;
-        afterChange(" ");
+        currentReport.status = "Rejected";
+        addNote(currentReport, noteArea.getText().trim());
+        Database.updateIncident(currentReport);
+        addLog("Report Rejected", "Case " + currentReport.id + " rejected by " + currentUser[2] + ".");
+        afterChange("Report rejected.");
     }
 
     private void afterChange(String message) {
         loadTable();
         refreshExtras();
-        feedbackLabel.flash(message);         
+        feedbackLabel.flash(message);
     }
 
     private class PillRenderer extends DefaultTableCellRenderer {
-        private boolean urgencyColumn;
-
-        PillRenderer(boolean urgencyColumn) {
-            this.urgencyColumn = urgencyColumn;
+        PillRenderer() {
             setHorizontalAlignment(SwingConstants.CENTER);
         }
 
@@ -426,8 +480,8 @@ public class Page_BRGYADMIN extends Page_BASE {
             super.getTableCellRendererComponent(t, value, selected, false, row, column);
             String text = String.valueOf(value);
             setFont(new Font("SansSerif", Font.BOLD, 11));
-            setForeground(urgencyColumn ? urgencyColor(text) : statusColor(text));
-            if (!selected) setBackground(urgencyColumn ? urgencyBg(text) : statusBg(text));
+            setForeground(statusColor(text));
+            if (!selected) setBackground(statusBg(text));
             return this;
         }
     }
@@ -479,4 +533,3 @@ public class Page_BRGYADMIN extends Page_BASE {
         return bar;
     }
 }
-
