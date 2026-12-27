@@ -1,12 +1,10 @@
-// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
+package birs;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
 public class Page_LOGIN extends Page_BASE {
-
-
     private JTextField userField;
     private JPasswordField passField;
     private JLabel userLabel, errorLabel, hintLabel;
@@ -26,7 +24,7 @@ public class Page_LOGIN extends Page_BASE {
 
         JPanel card = makeCard(120, 100, 860, 500, Color.WHITE);
         add(card);
-        slideIn(card, 0, 45, INTRO);              
+        slideIn(card, 0, 45, INTRO);
 
         JPanel left = new JPanel(null);
         left.setBounds(2, 2, 418, 496);
@@ -184,8 +182,10 @@ public class Page_LOGIN extends Page_BASE {
                 return;
             }
         }
-        users.add(new String[]{id.getText().trim(), new String(pw.getPassword()), name.getText().trim(),
-                purok.getText().trim().isEmpty() ? "Purok 1" : purok.getText().trim(), "resident"});
+        String[] newUser = new String[]{id.getText().trim(), new String(pw.getPassword()), name.getText().trim(),
+                purok.getText().trim().isEmpty() ? "Purok 1" : purok.getText().trim(), "resident"};
+        users.add(newUser);
+        Database.insertUser(newUser);
         JOptionPane.showMessageDialog(null, "Account created. You can now log in.");
     }
 
@@ -212,8 +212,9 @@ public class Page_LOGIN extends Page_BASE {
         }
         Incident in = new Incident(nextCaseId(), "Issue", "Peace & Order", "Emergency Report",
                 name.getText().trim().isEmpty() ? "Guest" : name.getText().trim(), "guest",
-                location.getText().trim(), description.getText().trim(), "", daysAgo(0), "High", "Submitted");
+                location.getText().trim(), description.getText().trim(), "", daysAgo(0), "Submitted");
         reports.add(in);
+        Database.insertIncident(in);
         addLog("New Report Received", "Case " + in.id + " - " + in.title);
         JOptionPane.showMessageDialog(null, "Your emergency report was sent to the barangay.\nCase No.: " + in.id
                 + "\nFor life-threatening emergencies please also call 911.");
