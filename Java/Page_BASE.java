@@ -1,4 +1,4 @@
-// package (Add path or folder path to enalble the system to look for the other files. After that, activate this package code);
+package birs;
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -14,8 +14,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class Page_BASE extends JPanel {
-
-
     public static final int PAGE_W = 1100;
     public static final int PAGE_H = 700;
 
@@ -26,17 +24,19 @@ public class Page_BASE extends JPanel {
     public static final Color MUTED = new Color(0x6B7280);
     public static final Color LINE = new Color(0xD9DCE1);
 
-    public static final String[] STATUSES = {"Submitted", "Under Review", "In Progress", "Resolved"};
-    public static final String[] URGENCIES = {"Low", "Medium", "High"};
+    public static final String[] STATUSES = {"Submitted", "Under Review", "In Progress", "Resolved", "Rejected"};
+    public static final String[] BLOTTER_CATEGORIES = {"Dispute / Legal Filing", "Property Dispute",
+            "Physical Altercation", "Harassment", "Theft / Loss"};
+    public static final String[] ISSUE_CATEGORIES = {"Infrastructure", "Public Nuisance", "Peace & Order",
+            "Sanitation", "Safety"};
 
     public static final AnimatedPanel root = new AnimatedPanel();
 
-    // Animation modes
-    public static final int FADE = 0;          
-    public static final int SLIDE_LEFT = 1;    
-    public static final int SLIDE_RIGHT = 2;   
-    public static final int NONE = 3;          
-    public static final int INTRO = 220;       
+    public static final int FADE = 0;
+    public static final int SLIDE_LEFT = 1;
+    public static final int SLIDE_RIGHT = 2;
+    public static final int NONE = 3;
+    public static final int INTRO = 220;
 
     public static String[] currentUser;
     public static ArrayList<String[]> users = new ArrayList<String[]>();
@@ -46,16 +46,26 @@ public class Page_BASE extends JPanel {
 
     public static class Incident {
         public String id, kind, category, title, reporter, reporterUser, location, description, media;
-        public String date, urgency, status, assignedTo = "Unassigned", note = "";
+        public String date, status, assignedTo = "Unassigned";
+        public ArrayList<Note> notes = new ArrayList<Note>();
         public boolean verified = false;
 
         public Incident(String id, String kind, String category, String title, String reporter,
                         String reporterUser, String location, String description, String media,
-                        String date, String urgency, String status) {
+                        String date, String status) {
             this.id = id; this.kind = kind; this.category = category; this.title = title;
             this.reporter = reporter; this.reporterUser = reporterUser; this.location = location;
             this.description = description; this.media = media; this.date = date;
-            this.urgency = urgency; this.status = status;
+            this.status = status;
+        }
+    }
+
+    public static class Note {
+        public String text, author;
+        public LocalDateTime time;
+
+        public Note(String text, String author, LocalDateTime time) {
+            this.text = text; this.author = author; this.time = time;
         }
     }
 
@@ -68,32 +78,9 @@ public class Page_BASE extends JPanel {
         }
     }
 
-    // Sample user data 
     static {
-        users.add(new String[]{"resident", "1234", "Rick Astley", "Herrera St.", "resident"});
-        users.add(new String[]{"admin", "admin123", "Cardo Dalisay", "Barangay Hall", "admin"});
 
-        reports.add(new Incident("#2026-040", "Issue", "Sanitation", "Uncollected Garbage", "Ana Reyes", "ana",
-                "Purok 5, Rizal St.", "Garbage has not been collected for over a week.", "", daysAgo(9), "Medium", "Under Review"));
-        reports.add(new Incident("#2026-041", "Blotter", "Property Dispute", "Boundary Fence Dispute", "Pedro Santos", "pedro",
-                "Purok 2, Mabini St.", "Neighbor built a fence that extends into our lot line.", "", daysAgo(8), "Medium", "In Progress"));
-        reports.add(new Incident("#2026-042", "Issue", "Infrastructure", "Damaged Streetlight", "Juan Dela Cruz", "resident",
-                "Purok 3, Bonifacio St.", "The streetlight near the basketball court is damaged.", "", daysAgo(7), "Medium", "Resolved"));
-        reports.add(new Incident("#2026-043", "Issue", "Public Nuisance", "Noise Complaint", "Juan Dela Cruz", "resident",
-                "Purok 3, Sampaguita St.", "Loud karaoke every night past 11 PM.", "", daysAgo(5), "Medium", "In Progress"));
-        reports.add(new Incident("#2026-044", "Blotter", "Physical Altercation", "Fight Near Sari-sari Store", "Mario Lopez", "mario",
-                "Purok 1, Plaza", "Two residents had a fistfight outside the store.", "", daysAgo(4), "High", "Submitted"));
-        reports.add(new Incident("#2026-045", "Issue", "Infrastructure", "Road Obstruction", "Juan Dela Cruz", "resident",
-                "Purok 3, Main Road", "Construction materials are blocking half of the road.", "road_photo.jpg", daysAgo(3), "High", "Under Review"));
-        reports.add(new Incident("#2026-046", "Issue", "Safety", "Flooded Street", "Liza Mercado", "liza",
-                "Purok 4, Riverside", "Street floods even with light rain.", "", daysAgo(2), "High", "In Progress"));
-        reports.add(new Incident("#2026-047", "Blotter", "Harassment", "Verbal Harassment", "Carla Dizon", "carla",
-                "Purok 6, Luna St.", "A neighbor repeatedly shouts threats at my family.", "", daysAgo(1), "Medium", "Submitted"));
-        reports.add(new Incident("#2026-048", "Issue", "Infrastructure", "Drainage Overflow", "Juan Dela Cruz", "resident",
-                "Purok 3, Sampaguita St.", "Drainage is clogged and overflowing.", "", daysAgo(0), "High", "Submitted"));
-
-        dbLog.add(new LogEntry("Record Updated Successfully", "Case #2026-042 set to Resolved.", LocalDateTime.now().minusHours(3)));
-        dbLog.add(new LogEntry("Record Updated Successfully", "Case #2026-043 set to In Progress.", LocalDateTime.now().minusHours(2)));
+        Database.init();
     }
 
     public Page_BASE() {
@@ -182,18 +169,18 @@ public class Page_BASE extends JPanel {
             g.setColor(BG);
             g.fillRect(0, 0, w, h);
             if (mode == FADE) {
-                if (progress < 0.5f) {                       
+                if (progress < 0.5f) {
                     g.setComposite(AlphaComposite.SrcOver.derive(1f - progress * 2f));
                     g.drawImage(oldImage, 0, 0, null);
-                } else {                                      
+                } else {
                     g.setComposite(AlphaComposite.SrcOver.derive((progress - 0.5f) * 2f));
                     g.drawImage(live, 0, 0, null);
                 }
             } else {
                 float eased = 1f - (float) Math.pow(1f - progress, 3);
                 int dir = (mode == SLIDE_LEFT) ? 1 : -1;
-                g.drawImage(oldImage, (int) (-dir * eased * w), 0, null);          
-                g.drawImage(live, (int) (dir * (1f - eased) * w), 0, null);        
+                g.drawImage(oldImage, (int) (-dir * eased * w), 0, null);
+                g.drawImage(live, (int) (dir * (1f - eased) * w), 0, null);
             }
             g.dispose();
         }
@@ -309,11 +296,35 @@ public class Page_BASE extends JPanel {
     }
 
     public static String nextCaseId() {
-        return "#2026-" + String.format("%03d", caseCounter++);
+        long n = Database.nextCaseNumber();
+        if (n < 0) n = caseCounter++;
+        return "#2026-" + String.format("%03d", n);
     }
 
     public static void addLog(String title, String detail) {
-        dbLog.add(new LogEntry(title, detail, LocalDateTime.now()));
+        LogEntry entry = new LogEntry(title, detail, LocalDateTime.now());
+        dbLog.add(entry);
+        Database.insertLog(entry);
+    }
+
+    public static void addNote(Incident in, String text) {
+        if (text.isEmpty()) return;
+        Note note = new Note(text, currentUser[2], LocalDateTime.now());
+        in.notes.add(note);
+        Database.insertNote(in.id, note);
+    }
+
+    public static String noteHistory(Incident in) {
+        if (in.notes.isEmpty()) return "No notes yet.";
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm a");
+        StringBuilder history = new StringBuilder();
+        for (int i = in.notes.size() - 1; i >= 0; i--) {
+            Note n = in.notes.get(i);
+            if (history.length() > 0) history.append("\n\n");
+            history.append(n.time == null ? "Date not recorded" : n.time.format(format))
+                    .append("  -  ").append(n.author).append("\n").append(n.text);
+        }
+        return history.toString();
     }
 
     public static int countStatus(String... wanted) {
@@ -342,6 +353,7 @@ public class Page_BASE extends JPanel {
     }
 
     public static Color statusColor(String s) {
+        if (s.equals("Rejected")) return new Color(0xB91C1C);
         if (s.equals("Resolved")) return new Color(0x1B7F3B);
         if (s.equals("In Progress")) return new Color(0xB45309);
         if (s.equals("Under Review")) return new Color(0x6D28D9);
@@ -349,22 +361,30 @@ public class Page_BASE extends JPanel {
     }
 
     public static Color statusBg(String s) {
+        if (s.equals("Rejected")) return new Color(0xFEE2E2);
         if (s.equals("Resolved")) return new Color(0xDDF7E3);
         if (s.equals("In Progress")) return new Color(0xFFEDD5);
         if (s.equals("Under Review")) return new Color(0xEDE9FE);
         return new Color(0xDBEAFE);
     }
 
-    public static Color urgencyColor(String u) {
-        if (u.equals("High")) return new Color(0xB91C1C);
-        if (u.equals("Medium")) return new Color(0xB45309);
-        return new Color(0x1B7F3B);
+    public static final java.io.File UPLOAD_DIR = new java.io.File("uploads");
+    public static final String MEDIA_SEP = "|";
+
+    public static String saveMedia(java.io.File src, String caseId, int n) throws java.io.IOException {
+        UPLOAD_DIR.mkdirs();
+        String name = src.getName();
+        int dot = name.lastIndexOf('.');
+        String ext = dot >= 0 ? name.substring(dot).toLowerCase() : "";
+        String stored = caseId.replaceAll("[^A-Za-z0-9-]", "") + "_" + n + ext;
+        java.nio.file.Files.copy(src.toPath(), new java.io.File(UPLOAD_DIR, stored).toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        return stored;
     }
 
-    public static Color urgencyBg(String u) {
-        if (u.equals("High")) return new Color(0xFEE2E2);
-        if (u.equals("Medium")) return new Color(0xFEF3C7);
-        return new Color(0xDDF7E3);
+    public static boolean isImageFile(String name) {
+        String n = name.toLowerCase();
+        return n.endsWith(".png") || n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".gif") || n.endsWith(".bmp");
     }
 
     public static ImageIcon loadIcon(String file, int size) {
