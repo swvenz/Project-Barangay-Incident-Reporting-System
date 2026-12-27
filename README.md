@@ -11,7 +11,7 @@
 
 | Member | Roles and Contributions |
 |---|---|
-| **Sieteriales, Andrei** | Project Manager, Backend Developer, Task Coordination, System Logic, and Code Integration |
+| **Sietereales, Andrei** | Project Manager, Backend Developer, Task Coordination, System Logic, Code Integration, and Data Organization |
 | **Esguerra, Rysa** | System Analyst, QA Tester, Requirements Analysis, System Testing, and Debugging |
 | **Adelante, Ian** | UI/UX Designer, Wireframing, Layout Design, and Visual Design |
 | **Ambayec, Bruce** | Frontend Developer, Interface Implementation, HTML/CSS/JavaScript Development, and Frontend Debugging |
