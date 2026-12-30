@@ -43,7 +43,6 @@ public class Act2Main
         }
     }
 
-    // ---------------- 1. CALCULATOR ----------------
     public void calculator()
     {
         System.out.print("Enter 1st num: ");
@@ -92,7 +91,6 @@ public class Act2Main
         }
     }
 
-    // ---------------- 2. ATM ----------------
     public void atm()
     {
         double balance = 10000;
@@ -144,7 +142,6 @@ public class Act2Main
         showMenu();
     }
 
-    // ---------------- 3. PRIME AND COMPOSITE CHECKER ----------------
     public void primeChecker()
     {
         System.out.print("Enter number: ");
