@@ -4,7 +4,6 @@ public class Act2Main
 {
     Scanner sc = new Scanner(System.in);
 
-    // ---------------- MENU ----------------
     public void showMenu()
     {
         int Choose;
