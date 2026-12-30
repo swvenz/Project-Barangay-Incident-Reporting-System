@@ -29,7 +29,7 @@ public class Act1
 
                     System.out.println("1. Add");
                     System.out.println("2. Minus");
-                    System.out.println("3. Multiplay");
+                    System.out.println("3. Multiply");
                     System.out.println("4. Divide");
                     System.out.println("Operation: ");
                     int op = sc.nextInt();
