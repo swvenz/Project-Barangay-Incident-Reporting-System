@@ -88,6 +88,7 @@ public class Act2Main
             calculator();
         } else {
             showMenu();
+            System.out.println();
         }
     }
 
@@ -131,6 +132,7 @@ public class Act2Main
             else if (choice == 4) {
                 System.out.println("4. Exit");
                 System.out.println("Thank you");
+                System.out.println();
             }
 
             else {
@@ -179,6 +181,7 @@ public class Act2Main
             primeChecker();
         } else {
             showMenu();
+            System.out.println();
         }
     }
 }
